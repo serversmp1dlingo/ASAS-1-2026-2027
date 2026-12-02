@@ -6,21 +6,23 @@
 <title>Asesmen Sumatif Akhir Semester — IPA — SMP N 1 Dlingo</title>
 <link rel="icon" type="image/png" href="../../assets/img/logo-smpn1dlingo.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!-- Data nama & kelas siswa (rombel VII–IX), dibagikan dengan halaman menu kelas -->
+<script src="../../assets/js/data-siswa.js"></script>
 <style>
   :root{
-    --navy:#2f5f8a; --blue:#4a90c9; --blue-light:#e3f1fc; --green:#2e8b57;
-    --red:#b04a4a; --amber:#d9a23a; --gray:#4f6277; --bg:#e8f3fc; --border:#cde1f2; --radius:10px;
+    --navy:#2f5d8a; --blue:#5b9bd5; --blue-light:#e3f0fc; --green:#2e8b57;
+    --red:#b04a4a; --amber:#d9a23a; --gray:#4f6378; --bg:#e6f1fc; --border:#c8def3; --radius:10px;
     --card:#ffffff;
   }
   *{box-sizing:border-box;}
   html,body{height:100%;}
   body{margin:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:#1b2430;-webkit-tap-highlight-color:transparent;}
-  /* anti-screenshot / anti-copy deterrents (best-effort; see note in app) */
+  /* anti-screenshot / anti-copy deterrents (best-effort) */
   #screen-exam, #screen-exam *{
     -webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;
     -webkit-touch-callout:none;
   }
-  #screen-exam img{-webkit-user-drag:none;user-drag:none;pointer-events:none;}
+  #screen-exam img{-webkit-user-drag:none;user-drag:none;}
   #screen-exam.blurred{filter:blur(18px);transition:filter .15s;}
   @media print{
     #screen-exam, #screen-start, #screen-result{display:none !important;}
@@ -32,8 +34,8 @@
 
   /* ===== START / INSTRUCTIONS ===== */
   #screen-start{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
-    background:linear-gradient(135deg,#e3f1fc,#c4def5);}
-  .start-card{background:var(--card);border-radius:16px;max-width:640px;width:100%;padding:34px 32px;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+    background:linear-gradient(135deg,#e6f2fd,#c9e0f6);}
+  .start-card{background:var(--card);border-radius:16px;max-width:640px;width:100%;padding:34px 32px;box-shadow:0 20px 60px rgba(47,93,138,.2);}
   .school-header{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
   .school-header img{width:56px;height:auto;border:none;border-radius:0;flex-shrink:0;}
   .school-header .stxt{line-height:1.35;}
@@ -60,7 +62,7 @@
     background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6472' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:right 12px center;background-size:18px;}
   select:focus{outline:none;border-color:var(--blue);}
-  select:disabled{background-color:#f4f6f9;color:var(--gray);cursor:not-allowed;}
+  select:disabled{background-color:#f1f5fa;color:var(--gray);cursor:not-allowed;}
   .instr-list{font-size:13.5px;line-height:1.8;color:#33404f;padding-left:20px;margin:0 0 10px;}
   .rules{font-size:12.5px;color:var(--gray);line-height:1.6;margin:18px 0;padding:12px 14px;
     background:#fff8ea;border:1px solid #f1e0ad;border-radius:8px;}
@@ -77,12 +79,12 @@
   #topbar .brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;}
   #topbar .brand img{width:28px;height:auto;border:none;border-radius:0;}
   #topbar .brand .who{font-weight:400;opacity:.85;font-size:11.5px;display:block;}
-  #timerBox{background:rgba(255,255,255,.12);padding:8px 16px;border-radius:8px;font-weight:700;
+  #timerBox{background:rgba(255,255,255,.16);padding:8px 16px;border-radius:8px;font-weight:700;
     font-size:18px;letter-spacing:1px;min-width:110px;text-align:center;}
   #timerBox.low{background:#c0392b;animation:pulse 1s infinite;}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
   #violationBadge{background:var(--red);padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700;display:none;}
-  #panelToggle{background:rgba(255,255,255,.15);color:#fff;border:none;padding:8px 12px;border-radius:8px;font-size:13px;}
+  #panelToggle{background:rgba(255,255,255,.18);color:#fff;border:none;padding:8px 12px;border-radius:8px;font-size:13px;}
 
   #examBody{display:flex;flex:1;overflow:hidden;}
   #navPanel{width:280px;flex-shrink:0;background:var(--card);border-right:1px solid var(--border);padding:16px;overflow-y:auto;}
@@ -91,53 +93,57 @@
   .navgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
   .navbtn{aspect-ratio:1;border:1.5px solid var(--border);background:var(--card);border-radius:6px;font-size:12px;
     font-weight:700;color:var(--navy);display:flex;align-items:center;justify-content:center;}
-  .navbtn.answered{background:var(--green);border-color:var(--green);color:#fff;}
+  .navbtn.answered{background:var(--blue);border-color:var(--blue);color:#fff;}
   .navbtn.current{outline:3px solid var(--amber);outline-offset:1px;}
   .legend{display:flex;gap:14px;font-size:11px;color:var(--gray);margin:14px 0 4px;flex-wrap:wrap;}
   .legend span{display:inline-flex;align-items:center;gap:5px;}
   .dot{width:10px;height:10px;border-radius:3px;display:inline-block;}
   #navSubmitBtn{width:100%;margin-top:18px;padding:12px;background:var(--red);color:#fff;border:none;
     border-radius:8px;font-weight:700;font-size:14px;}
-  #navSubmitBtn.locked{background:#8aa0b5;}
+  #navSubmitBtn.locked{background:#8fa3b8;}
   .idbox{background:var(--blue-light);border:1.5px solid var(--border);border-radius:10px;padding:12px 16px;margin-top:14px;font-size:14px;line-height:1.7;}
   .idbox b{color:var(--navy);}
 
   #questionArea{flex:1;overflow-y:auto;padding:26px 32px 100px;}
   .qwrap{max-width:820px;margin:0 auto;}
-  .qsubject{display:inline-block;background:var(--blue-light);color:var(--blue);font-size:11.5px;font-weight:700;
-    padding:4px 12px;border-radius:20px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.3px;}
-  .qnum{font-size:14px;color:var(--gray);margin-bottom:4px;}
+  .qnum{font-size:14px;color:var(--gray);margin-bottom:6px;}
+  .qpre{font-size:16px;line-height:1.7;font-weight:700;color:var(--navy);margin-bottom:8px;}
   .qtext{font-size:16px;line-height:1.7;margin-bottom:16px;}
-  .qbox{border:2px solid var(--blue);background:var(--blue-light);border-radius:10px;padding:14px 16px;margin:0 0 16px;font-size:15.5px;line-height:1.7;}
-  .qimg-wrap{margin:14px 0;display:flex;flex-wrap:wrap;gap:14px;}
-  .qimg-wrap .imgbox{position:relative;cursor:zoom-in;width:100%;max-width:760px;}
-  .qimg-wrap img{width:100%;max-width:760px;display:block;}
-  .qimg-wrap .zoomhint{position:absolute;bottom:8px;right:8px;background:rgba(15,39,69,.75);color:#fff;
-    font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;pointer-events:none;}
-  .qimg-wrap .imgph{width:100%;max-width:760px;height:200px;border:2px dashed var(--border);border-radius:8px;
+  /* teks/bacaan dalam kotak (sesuai soal asli) */
+  .qbox{border:2px solid var(--navy);border-radius:8px;background:#fff;padding:14px 16px;margin:6px 0 16px;
+    font-size:16px;line-height:1.75;text-align:justify;}
+  .qimg-wrap{margin:12px 0 16px;}
+  .qimg-wrap .imgbox{position:relative;cursor:zoom-in;display:block;width:100%;max-width:820px;}
+  .qimg-wrap img{display:block;width:100%;max-width:100%;max-height:78vh;object-fit:contain;background:#fff;
+    padding:6px;margin:0 auto;}
+  .qimg-wrap .zoomhint{position:absolute;bottom:10px;right:10px;background:rgba(47,93,138,.85);color:#fff;
+    font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:20px;pointer-events:none;}
+  .qimg-wrap .imgph{width:100%;height:200px;border:2px dashed var(--border);border-radius:8px;
     display:flex;align-items:center;justify-content:center;color:var(--gray);font-size:12.5px;text-align:center;
-    background:#fafbfc;padding:10px;}
-  #lightbox{position:fixed;inset:0;background:rgba(10,20,35,.94);z-index:1200;display:none;
-    align-items:center;justify-content:center;padding:14px;}
-  #lightbox.open{display:flex;}
-  #lightbox img{max-width:100%;max-height:92vh;width:auto;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5);}
-  #lightbox .lb-close{position:absolute;top:16px;right:18px;background:#fff;color:var(--navy);border:none;
-    width:38px;height:38px;border-radius:50%;font-size:18px;font-weight:700;}
-  .qtype-hint{font-size:12.5px;color:var(--amber);font-weight:700;margin-bottom:10px;}
+    background:#fafcff;padding:10px;}
+  #lightbox{position:fixed;inset:0;background:rgba(15,35,60,.95);z-index:1200;display:none;
+    overflow:auto;-webkit-overflow-scrolling:touch;padding:54px 10px 20px;}
+  #lightbox.open{display:block;}
+  #lightbox img{display:block;width:100%;max-width:none;margin:0 auto;background:#fff;border-radius:6px;padding:8px;border:none;}
+  #lightbox.zoomed img{width:220%;}
+  #lightbox .lb-close{position:fixed;top:12px;right:14px;background:#fff;color:var(--navy);border:none;
+    width:40px;height:40px;border-radius:50%;font-size:18px;font-weight:700;z-index:2;}
+  #lightbox .lb-hint{position:fixed;top:20px;left:16px;color:#fff;font-size:12.5px;opacity:.85;z-index:2;}
+  .qtype-hint{font-size:12.5px;color:#a8741a;font-weight:700;margin-bottom:10px;}
 
   .option{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;border:1.5px solid var(--border);
     border-radius:10px;margin-bottom:10px;background:var(--card);transition:.12s;}
   .option:hover{border-color:var(--blue);}
   .option.selected{border-color:var(--blue);background:var(--blue-light);}
-  .option input{margin-top:3px;flex-shrink:0;width:17px;height:17px;}
-  .option .otext{font-size:15px;line-height:1.5;}
+  .option input{margin-top:3px;flex-shrink:0;width:19px;height:19px;}
+  .option .otext{font-size:15.5px;line-height:1.5;}
   .option .olabel{font-weight:700;color:var(--navy);margin-right:4px;}
 
-  table.matrix{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px;}
+  table.matrix{width:100%;border-collapse:collapse;margin-top:8px;font-size:14.5px;background:#fff;}
   table.matrix th,table.matrix td{border:1px solid var(--border);padding:10px;text-align:center;}
   table.matrix th{background:var(--blue-light);color:var(--navy);}
-  table.matrix td.stmt{text-align:left;font-size:14px;}
-  table.matrix input{width:17px;height:17px;}
+  table.matrix td.stmt{text-align:left;font-size:14.5px;line-height:1.5;}
+  table.matrix input{width:20px;height:20px;}
 
   #navRow{max-width:820px;margin:24px auto 0;display:flex;justify-content:space-between;gap:10px;}
   .btn-nav{padding:11px 22px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);
@@ -145,7 +151,7 @@
   .btn-nav:disabled{opacity:.4;}
   .btn-nav.primary{background:var(--blue);color:#fff;border:none;}
 
-  #warnOverlay{position:fixed;inset:0;background:rgba(15,39,69,.95);z-index:999;display:none;
+  #warnOverlay{position:fixed;inset:0;background:rgba(25,50,80,.95);z-index:999;display:none;
     align-items:center;justify-content:center;padding:20px;color:#fff;text-align:center;}
   #warnOverlay .box{max-width:420px;}
   #warnOverlay h2{color:#ffd166;font-size:22px;}
@@ -155,12 +161,12 @@
 
   /* ===== RESULT ===== */
   #screen-result{display:none;min-height:100vh;padding:30px 16px;background:var(--bg);}
-  .result-card{max-width:720px;margin:0 auto;background:var(--card);border-radius:16px;padding:32px;box-shadow:0 10px 40px rgba(0,0,0,.08);}
+  .result-card{max-width:720px;margin:0 auto;background:var(--card);border-radius:16px;padding:32px;box-shadow:0 10px 40px rgba(47,93,138,.12);}
   .result-card h1{color:var(--navy);margin-top:0;font-size:22px;}
   .score-hero{text-align:center;padding:26px;background:linear-gradient(135deg,var(--navy),var(--blue));
     border-radius:14px;color:#fff;margin:18px 0 24px;}
   .score-hero .num{font-size:46px;font-weight:800;}
-  .score-hero .grade{font-size:15px;opacity:.9;margin-top:4px;}
+  .score-hero .grade{font-size:15px;opacity:.95;margin-top:4px;}
   .breakdown{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px;}
   .breakdown th,.breakdown td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left;}
   .breakdown th{color:var(--gray);font-size:12px;text-transform:uppercase;}
@@ -180,8 +186,9 @@
   @media (max-width:820px){
     #navPanel{position:fixed;left:-300px;top:0;bottom:0;z-index:60;transition:.2s;box-shadow:4px 0 20px rgba(0,0,0,.15);}
     #navPanel.open{left:0;}
-    #questionArea{padding:18px 16px 90px;}
-    .qimg-wrap img,.qimg-wrap .imgph{max-width:100%;width:100%;}
+    #questionArea{padding:18px 14px 90px;}
+    .start-card{padding:26px 20px;}
+    .qbox{font-size:15.5px;padding:12px 13px;}
   }
 </style>
 </head>
@@ -190,13 +197,13 @@
 <!-- ============ START / INSTRUCTIONS SCREEN ============ -->
 <div id="screen-start">
   <div class="start-card">
-    <a href="../../kelas-8.html" style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--gray);margin-bottom:14px;">&larr; Menu Kelas 8</a>
+    <a href="../../kelas-8.html" style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--gray);margin-bottom:14px;text-decoration:none;">&larr; Menu Kelas 8</a>
     <div class="school-header">
       <img src="../../assets/img/logo-smpn1dlingo.png" alt="Logo Sekolah">
       <div class="stxt"><b>SMP NEGERI 1 DLINGO</b><span>Asesmen Sumatif Akhir Semester · IPA · TP 2026/2027</span></div>
     </div>
     <h1>📝 Asesmen Sumatif Akhir Semester — IPA</h1>
-    <p class="sub">Jenjang SMP · Kelas 8 · Semester Ganjil · Materi: Sel, Sistem Organ Manusia, Usaha &amp; Pesawat Sederhana</p>
+    <p class="sub">Jenjang SMP · Kelas 8 · Semester Ganjil · Materi: Sel &amp; Sistem Organ Manusia, Gaya, Usaha, Energi &amp; Pesawat Sederhana</p>
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="petunjuk">📋 Petunjuk</button>
@@ -205,16 +212,16 @@
 
     <div class="tab-panel active" id="tab-petunjuk">
       <div class="info-grid">
-        <div><b id="infoJumlah">40 Soal</b><span>Pilihan Ganda, PG Kompleks &amp; Benar/Salah</span></div>
+        <div><b id="infoJumlah">30 Soal</b><span>Pilihan Ganda, PG Kompleks &amp; Benar/Salah</span></div>
         <div><b>90 Menit</b><span>Alokasi waktu · jawaban baru bisa dikirim setelah 40 menit</span></div>
-        <div><b>5 Materi</b><span>Sel, Jaringan &amp; Mikroskop; Sistem Organ Manusia; Gaya, Usaha &amp; Daya; Energi; Pesawat Sederhana</span></div>
+        <div><b>5 Materi</b><span>Sel &amp; Jaringan, Sistem Organ Manusia, Gaya Usaha &amp; Daya, Energi, Pesawat Sederhana</span></div>
         <div><b>Acak Soal</b><span>Urutan soal &amp; opsi diacak</span></div>
       </div>
       <p style="font-size:13.5px;color:#33404f;margin:0 0 8px;font-weight:700;">Petunjuk Pengerjaan:</p>
       <ol class="instr-list">
         <li>Nama dan kelasmu terisi otomatis dari Menu Kelas 8. Masukkan token ujian pada tab "Mulai Ujian" lalu mulai.</li>
-        <li>Bacalah setiap butir soal dengan cermat sebelum menjawab.</li>
-        <li>Terdapat soal Pilihan Ganda (pilih satu jawaban) dan Pilihan Ganda Kompleks (pilih jawaban lebih dari satu, atau isi tabel Benar/Salah, sesuai instruksi pada tiap soal).</li>
+        <li>Bacalah setiap butir soal dengan cermat sebelum menjawab. Ketuk gambar untuk memperbesarnya.</li>
+        <li>Terdapat soal Pilihan Ganda (pilih satu jawaban) dan Pilihan Ganda Kompleks (pilih semua jawaban yang benar, atau isi tabel Benar/Salah, sesuai instruksi pada tiap soal).</li>
         <li>Ujian akan tampil dalam mode layar penuh (fullscreen) sejak dimulai.</li>
         <li>Jangan berpindah tab/aplikasi, keluar dari layar penuh, menyalin teks, mengambil tangkapan layar, atau memakai split screen — semuanya tercatat sebagai pelanggaran.</li>
         <li>Waktu berjalan otomatis selama 90 menit dan tidak dapat dijeda. Jawaban baru dapat dikirim setelah 40 menit pengerjaan.</li>
@@ -225,7 +232,7 @@
 
     <div class="tab-panel" id="tab-mulai">
       <label>Token Ujian</label>
-      <input type="password" id="inputToken" placeholder="Masukkan token dari guru">
+      <input type="password" id="inputToken" placeholder="Masukkan token dari guru" autocomplete="off">
       <div class="idbox hidden" id="idBox">👤 <b id="idNama"></b><br>🏫 Kelas <b id="idKelas"></b></div>
       <div id="pickWrap">
         <div class="note-small" style="margin-top:12px;color:#8a6d00;">Data nama &amp; kelas tidak terbaca dari Menu Kelas 8. Silakan buka ujian melalui menu kelas, atau pilih manual di bawah ini.</div>
@@ -269,6 +276,7 @@
 </div>
 
 <div id="lightbox">
+  <span class="lb-hint">Ketuk gambar untuk zoom</span>
   <button class="lb-close" id="lightboxClose">✕</button>
   <img id="lightboxImg" src="" alt="Gambar diperbesar">
 </div>
@@ -308,30 +316,31 @@
   </div>
 </div>
 
-<script id="questions-data" type="application/json">[{"subject": "Sel, Jaringan & Mikroskop", "type": "pg", "text": "Apa yang dimaksud dengan sel.....", "options": ["Sel merupakan unit terkecil pada makhluk hidup", "Sel merupakan unit berjumlah jutaan pada bakteri", "Sel merupakan unit terkecil pada sel hewan dan sel tumbuhan", "Sel merupakan unit terbesar pada makhluk hidup"], "correct": "Sel merupakan unit terkecil pada makhluk hidup", "rows": null, "img": null, "note": null, "pre": null, "box": null}, {"subject": "Sel, Jaringan & Mikroskop", "type": "pg", "text": "Fisikawan dari Inggris yang menemukan mikroskop pada tahun 1663 bernama .... .", "options": ["Isac Newton", "Robert Hooke", "Thomas Edhersoon", "Antoie van Leeuwenhoek"], "correct": "Robert Hooke", "rows": null, "img": null, "note": null, "pre": null, "box": null}, {"subject": "Sel, Jaringan & Mikroskop", "type": "pg", "text": "Berikut adalah urutan Langkah yang benar dalam menggunakan mikroskop cahaya:\n1) Atur fokus dengan pemutar halus\n2) Letakkan preparate dimeja preparate\n3) Nyalakan lampu mikroskop\n4) Pilih lensa objektif dengan perbesaran terkecil\n5) Lihat melalui lensa okuler dan atur fokus kasar hingga menjadi bayangan terlihat\n\nUrutkan Langkah yang paling tepat adalah", "options": ["2) – 3) – 4) – 5) – 1)", "4) – 2) – 3) – 5) – 1)", "3) – 4) – 2) – 5) – 1)", "3) – 2) – 4) – 5) – 1)"], "correct": "3) – 2) – 4) – 5) – 1)", "rows": null, "img": null, "note": null, "pre": null, "box": null}, {"subject": "Sel, Jaringan & Mikroskop", "type": "matrix", "text": "Apakah nama dan fungsi pada organel tersebut .....", "options": null, "correct": null, "rows": [{"label": "A", "text": "Organel tersebut bernama nukleus", "cols": ["Benar", "Salah"], "correct": "Benar"}, {"label": "B", "text": "Organel tersebut bernama mitokondria", "cols": ["Benar", "Salah"], "correct": "Salah"}, {"label": "C", "text": "Organel tersebut berfungsi menghasilkan energi pada sel", "cols": ["Benar", "Salah"], "correct": "Salah"}, {"label": "D", "text": "Organel tersebut berfungsi mengatur seluruh aktivitas sel", "cols": ["Benar", "Salah"], "correct": "Benar"}], "img": "../../assets/img/IPA_8_4.png", "note": null, "pre": "Perhatikan gambar dibawah ini!", "box": null}, {"subject": "Sel, Jaringan & Mikroskop", "type": "pg", "text": "Pernyataan yang sesuai dengan jaringan pengangkut ditunjukan oleh nomor ....", "options": ["1) dan 2)", "1) dan 3)", "2) dan 4)", "3) dan 4)"], "correct": "1) dan 2)", "rows": null, "img": null, "note": null, "pre": "Perhatikan pertanyaan dibawah ini!\n1) Jaringan pengangkut terdiri dari floem dan xilem\n2) Floem berfungsi sebagai mengangkut hasil fotosintesis\n3) Xilem berfungsi sebagai mengangkut O2 dan CO2 keseluruh tumbuhan\n4) Jaringan pengangkut terdiri dari parenkim dan sklerenkim", "box": null}, {"subject": "Sistem Organ Manusia", "type": "pg", "text": "Fungsi dari enzim Amilase yang berada didalam mulut adalah.....", "options": ["Mengubah lemak menjadi asam lemak", "Mengubah amilum menjadi gula gula sederhana", "Mengubah protein menjadi asam amino", "Mengubah susu menjadi kasein"], "correct": "Mengubah amilum menjadi gula gula sederhana", "rows": null, "img": null, "note": null, "pre": "Perhatikan bacaan dibawah ini!", "box": "Pada organ pencernaan yang pertama yaitu mulut memiliki peran dua pencernaan yaitu pencernaan secara mekanis menggunakan gigi untuk menghancurkan makanan dan secara kimiawi untuk mencerna karbohidrat yaitu enzim amilase menggunakan kelenjar lidah."}, {"subject": "Sistem Organ Manusia", "type": "pg", "text": "Jantung dibagi menjadi empat ruang, urutkan ruang jantung I, II, III, dan IV .... .", "options": ["serambi kanan, serambi kiri, bilik kanan, bilik kiri", "serambi kiri, bilik kiri, bilik kanan, serambi kanan", "serambi kanan, bilik kanan, bilik kiri, serambi kiri", "serambi kiri, serambi kanan, bilik kiri, bilik kanan"], "correct": "serambi kanan, bilik kanan, bilik kiri, serambi kiri", "rows": null, "img": "../../assets/img/IPA_8_7.png", "note": null, "pre": "Perhatikan gambar berikut ini !", "box": null}, {"subject": "Sistem Organ Manusia", "type": "multi", "text": "Organ kulit berfungsi sebagai pengeluaran keringat, kandungan dalam keringat terdiri ... (jawaban boleh lebih dari 1)", "options": ["Glukosa", "Asam Amino", "Garam dan mineral", "Air"], "correct": ["Garam dan mineral", "Air"], "rows": null, "img": null, "note": null, "pre": null, "box": null}, {"subject": "Sistem Organ Manusia", "type": "pg", "text": "Pada saat bernapas udara luar akan masuk menuju organ X, di dalam organ tersebut terjadi .... .", "options": ["Pengikatan oksigen yang terdapat di dalam udara", "penguaraian uap air ang terdapat dalam udara menjadi oksigen", "pertukaran gas oksigen dan karbondioksida oleh pembuluh darah", "penyaringan udara dan benda-benda asing yang ikut masuk bersama udara"], "correct": "pertukaran gas oksigen dan karbondioksida oleh pembuluh darah", "rows": null, "img": "../../assets/img/IPA_8_9.png", "note": null, "pre": "Perhatikan gambar dibawah ini!", "box": null}, {"subject": "Sistem Organ Manusia", "type": "multi", "text": "Manakan pernyataan yang sesuai dengan gambar diatas.....", "options": ["Sendi yang nyeri putri pada sendi pluru", "Sendi yang nyeri putri pada sendi engsel", "Putri harus mengkonsumsi makanan tinggi kalsium", "Putri harus mengkonsumsi makanan tinggi protein"], "correct": ["Sendi yang nyeri putri pada sendi engsel", "Putri harus mengkonsumsi makanan tinggi kalsium"], "rows": null, "img": "../../assets/img/IPA_8_10.png", "note": null, "pre": "Perhatikan gambar dibawah ini!", "box": null}, {"subject": "Gaya, Usaha & Daya", "type": "pg", "text": "Ketika kita mendorong benda, menekan tombol, memijit tubuh, dan menekan pensil ke kertas. Maka kita melakukan..... .", "options": ["Usaha", "Energi", "Daya", "Gaya"], "correct": "Gaya", "rows": null, "img": null, "note": null, "pre": null, "box": null}, {"subject": "Gaya, Usaha & Daya", "type": "pg", "text": "Berapa resultan gayanya....", "options": ["5 N kanan", "25 N kanan", "5 N Kiri", "25 N kiri"], "correct": "25 N kanan", "rows": null, "img": "../../assets/img/IPA_8_12.png", "note": null, "pre": "Perhatikan gambar dibawah ini!", "box": null}, {"subject": "Gaya, Usaha & Daya", "type": "matrix", "text": "Dua sebuah lomba Tarik tambang grup A dude, banu, dan candra dengan gaya 30N, 20N, daan 15N melawan grup B terdiri edi, agus, restu masing-masing gaya 25N, 10N, dan 30N. Manakah pernyataan yang yang benar...", "options": null, "correct": null, "rows": [{"label": "A", "text": "Jumlah gaya regu A dan regu B adalah 120N", "cols": ["Benar", "Salah"], "correct": "Salah"}, {"label": "B", "text": "Tali tetap ditengah karena kekuatan gaya regu A dan B sama", "cols": ["Benar", "Salah"], "correct": "Benar"}, {"label": "C", "text": "Selisih gaya regu A dan regu B adalah 0 N", "cols": ["Benar", "Salah"], "correct": "Benar"}], "img": null, "note": null, "pre": null, "box": null}, {"subject": "Gaya, Usaha & Daya", "type": "pg", "text": "Pak Banu menarik gerobrak dengan gaya 8N, dalam jarak 10 meter. Berapa usaha pak Banu dalam mendorong gerobak....", "options": ["8 Joule", "40 Joule", "80 Joule", "20 Joule"], "correct": "80 Joule", "rows": null, "img": null, "note": null, "pre": null, "box": null}, {"subject": "Gaya, Usaha & Daya", "type": "matrix", "text": "Andi memindahkan kardus F1 dan F2 searah kanan dengan jarak sejauh 8 meter. Manakah pernyataan yang benar...", "options": null, "correct": null, "rows": [{"label": "A", "text": "Usaha sebesar 1200 joule", "cols": ["Benar", "Salah"], "correct": "Benar"}, {"label": "B", "text": "Resultan gaya sebesar 150N", "cols": ["Benar", "Salah"], "correct": "Benar"}, {"label": "C", "text": "Usaha sebesar 400 joule", "cols": ["Benar", "Salah"], "correct": "Salah"}], "img": "../../assets/img/IPA_8_15.png", "note": null, "pre": "Perhatikan gambar dibawah ini!", "box": null}, {"subject": "Gaya, Usaha & Daya", "type": "multi", "text": "Jika kedua orang memindahkan meja sejauh 10 meter. Manakan pernyataan yang benar ...", "options": ["Usaha pada orang jaket biru sebesar 300 Joule", "Gaya total keduanya adalah 90N", "Usaha pada orang berkaos merah 6000 Joule", "Gaya Total keduanya adalah 30 N"], "correct": ["Usaha pada orang jaket biru sebesar 300 Joule", "Gaya Total keduanya adalah 30 N"], "rows": null, "img": "../../assets/img/IPA_8_16.png", "note": null, "pre": "Perhatikan gambar dibawah ini!", "box": null}, {"subject": "Gaya, Usaha & Daya", "type": "pg", "text": "Sepeda Listrik memiliki usaha 240 joule dijalankan selama 6 sekon. Berapa daya sepeda Listrik tersebut...", "options": ["1440 watt", "80 joule", "40 watt", "120 joule"], "correct": "40 watt", "rows": null, "img": null, "note": null, "pre": null, "box": null}, {"subject": "Gaya, Usaha & Daya", "type": "multi", "text": "Jika mejikom memiliki usaha sebesar 1200 joule menyala dalam waktu 2 menit. Manakah pernyataan yang benar .... .", "options": ["Jika dinyalakan dengan daya 15 watt mejikom akan hidup", "Daya mejikom sebesar 10 watt", "Jika dinyalakan dengan daya 15 watt mejikom akan rusak", "Daya mejikom sebesar 2400 watt"], "correct": ["Daya mejikom sebesar 10 watt", "Daya mejikom sebesar 2400 watt"], "rows": null, "img": "../../assets/img/IPA_8_18.png", "note": null, "pre": "Perhatikan gambar dibawah ini!", "box": null}, {"subject": "Energi", "type": "pg", "text": "Jika gaya gravitasi bumi 10 m/s². maka Energi potensial buah mangga adalah ....", "options": ["250 Joule", "25 Joule", "50 Joule", "500 Joule"], "correct": "25 Joule", "rows": null, "img": "../../assets/img/IPA_8_19.png", "note": null, "pre": "Perhatikan gambar dibawah ini!", "box": null}, {"subject": "Energi", "type": "pg", "text": "Jika massa sepeda 2 kg dan massa orang 40 kg menuruni bukit dengan kecepatan 5 m/s. berapa energi kinetik orang tersebut ....", "options": ["525 Joule", "210 Joule", "400 joule", "1000 joule"], "correct": "525 Joule", "rows": null, "img": "../../assets/img/IPA_8_20.png", "note": null, "pre": "Perhatikan gambar dibawah ini!", "box": null}, {"subject": "Energi", "type": "multi", "text": "Pada gambar di atas, energi kinetik paling besar ditunjukan pada huruf.....", "options": ["Energi potensial dimiliki oleh (B)", "Energi potensial (A) lebih besar daripada energi potensial (D)", "Energi kinetik ( C ) lebih besar daripada energi kinetik (B)", "Energi kinetik dimiliki oleh (A)"], "correct": ["Energi potensial (A) lebih besar daripada energi potensial (D)", "Energi kinetik ( C ) lebih besar daripada energi kinetik (B)"], "rows": null, "img": "../../assets/img/IPA_8_21.png", "note": null, "pre": "Perhatiakan gambar dibawah ini!", "box": null}, {"subject": "Energi", "type": "pg", "text": "Ketika bola bergerak menuruni bukit hingga mencapai dasar energi apa yang meningkat?", "options": ["Energi gerak", "Energi mekanik", "Energi potensial", "Energi kinetik"], "correct": "Energi kinetik", "rows": null, "img": "../../assets/img/IPA_8_22.png", "note": null, "pre": "Perhatikan soal dibawah ini!", "box": null}, {"subject": "Pesawat Sederhana", "type": "pg", "text": "Berapa kuasa (F) pada gambar diatas.....", "options": ["60 Newton", "600 Newton", "120 Newton", "1200 Newton"], "correct": "60 Newton", "rows": null, "img": "../../assets/img/IPA_8_23.png", "note": null, "pre": "Perhatikan gambar dibawah ini!", "box": null}, {"subject": "Pesawat Sederhana", "type": "pg", "text": "Berapa kuasa (F) pada gambar diatas .....", "options": ["40 Newton", "60 Newton", "20 Newton", "80 Newton"], "correct": "20 Newton", "rows": null, "img": "../../assets/img/IPA_8_24.png", "note": null, "pre": "Perhatikan gamabar dibawah ini!", "box": null}, {"subject": "Pesawat Sederhana", "type": "matrix", "text": "Contoh tuas pada pesawat sederhana, manakah contoh yang tepat untuk tuas jenis I,II, dan III.", "options": null, "correct": null, "rows": [{"label": "A", "text": "Alat pancing, skop, dan pinset merupakan tuas jenis I", "cols": ["Benar", "Salah"], "correct": "Salah"}, {"label": "B", "text": "Gerobak angkong, pemotong kertas, dan pembuka botol tuas jenis II", "cols": ["Benar", "Salah"], "correct": "Benar"}, {"label": "C", "text": "Gunting, potong kuku, dan tang merupakan tuas jenis III", "cols": ["Benar", "Salah"], "correct": "Salah"}], "img": "../../assets/img/IPA_8_25.png", "note": null, "pre": "Perhatikan gambar dibawah ini!", "box": null}, {"subject": "Pesawat Sederhana", "type": "pg", "text": "Katrol diatas merupakan katrol tetap memperoleh keuntungan mekanis. Maka kuasa (F) katrol tersebut.....", "options": ["75 Newton", "300 Newton", "50 Newton", "150 Newton"], "correct": "150 Newton", "rows": null, "img": "../../assets/img/IPA_8_26.png", "note": null, "pre": "Perhatikan gambar dibawah ini!", "box": null}, {"subject": "Pesawat Sederhana", "type": "matrix", "text": "Manakah pernyataan yang sesuai dengan gambar katrol diatas ....", "options": null, "correct": null, "rows": [{"label": "A", "text": "Katrol tersebut termasuk katrol bebas", "cols": ["Benar", "Salah"], "correct": "Benar"}, {"label": "B", "text": "Keuntungan mekanis adalah 2", "cols": ["Benar", "Salah"], "correct": "Salah"}, {"label": "C", "text": "Kuasa (F) sebesar 250 N", "cols": ["Benar", "Salah"], "correct": "Benar"}], "img": "../../assets/img/IPA_8_27.png", "note": null, "pre": "Perhatikan gambar dibawah ini!", "box": null}, {"subject": "Pesawat Sederhana", "type": "pg", "text": "Katrol diatas merupakan katrol majemuk memperoleh keuntungan mekanis. Maka kuasa (F) katrol tersebut..... Newton", "options": ["500", "250", "1000", "125"], "correct": "125", "rows": null, "img": "../../assets/img/IPA_8_28.png", "note": null, "pre": "Perhatikan gambar dibawah ini!", "box": null}, {"subject": "Pesawat Sederhana", "type": "pg", "text": "Berapa ketinggian pada gambar bidang miring diatas.....", "options": ["24 m", "12 m", "48 m", "64 m"], "correct": "12 m", "rows": null, "img": "../../assets/img/IPA_8_29.png", "note": null, "pre": "Perhatikan soal dibawah ini!", "box": null}, {"subject": "Pesawat Sederhana", "type": "pg", "text": "Berapa keuntungan bidang miring pada gambar diatas.....", "options": ["4", "12", "16", "24"], "correct": "4", "rows": null, "img": "../../assets/img/IPA_8_30.png", "note": null, "pre": "Perhatikan gambar dibawah ini!", "box": null}]</script>
-<script src="../../assets/js/data-siswa.js"></script>
-<script id="embedded-images-data" type="application/json">{}</script>
+<script id="questions-data" type="application/json">[{"subject": "Struktur Sel & Jaringan", "type": "pg", "pre": null, "box": null, "text": "Apa yang dimaksud dengan sel.....", "options": ["Sel merupakan unit terkecil pada makhluk hidup", "Sel merupakan unit berjumlah jutaan pada bakteri", "Sel merupakan unit terkecil pada sel hewan dan sel tumbuhan", "Sel merupakan unit terbesar pada makhluk hidup"], "correct": "Sel merupakan unit terkecil pada makhluk hidup", "rows": null, "img": null}, {"subject": "Struktur Sel & Jaringan", "type": "pg", "pre": null, "box": null, "text": "Fisikawan dari Inggris yang menemukan mikroskop pada tahun 1663 bernama .... .", "options": ["Isac Newton", "Robert Hooke", "Thomas Edhersoon", "Antoie van Leeuwenhoek"], "correct": "Robert Hooke", "rows": null, "img": null}, {"subject": "Struktur Sel & Jaringan", "type": "pg", "pre": null, "box": null, "text": "Berikut adalah urutan langkah yang benar dalam menggunakan mikroskop cahaya:<br>1) Atur fokus dengan pemutar halus<br>2) Letakkan preparate dimeja preparate<br>3) Nyalakan lampu mikroskop<br>4) Pilih lensa objektif dengan perbesaran terkecil<br>5) Lihat melalui lensa okuler dan atur fokus kasar hingga menjadi bayangan terlihat<br><br>Urutkan langkah yang paling tepat adalah ....", "options": ["2) – 3) – 4) – 5) – 1)", "4) – 2) – 3) – 5) – 1)", "3) – 4) – 2) – 5) – 1)", "3) – 2) – 4) – 5) – 1)"], "correct": "3) – 2) – 4) – 5) – 1)", "rows": null, "img": null}, {"subject": "Struktur Sel & Jaringan", "type": "matrix", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Apakah nama dan fungsi pada organel tersebut .....", "options": null, "correct": null, "rows": [{"label": "a", "text": "Organel tersebut bernama nukleus", "cols": ["Benar", "Salah"], "correct": "Benar"}, {"label": "b", "text": "Organel tersebut bernama mitokondria", "cols": ["Benar", "Salah"], "correct": "Salah"}, {"label": "c", "text": "Organel tersebut berfungsi menghasilkan energi pada sel", "cols": ["Benar", "Salah"], "correct": "Salah"}, {"label": "d", "text": "Organel tersebut berfungsi mengatur seluruh aktivitas sel", "cols": ["Benar", "Salah"], "correct": "Benar"}], "img": "../../assets/img/IPA_8_4.png"}, {"subject": "Struktur Sel & Jaringan", "type": "pg", "pre": "Perhatikan pertanyaan dibawah ini!", "box": null, "text": "1) Jaringan pengangkut terdiri dari floem dan xilem<br>2) Floem berfungsi sebagai mengangkut hasil fotosintesis<br>3) Xilem berfungsi sebagai mengangkut O₂ dan CO₂ keseluruh tumbuhan<br>4) Jaringan pengangkut terdiri dari parenkim dan sklerenkim<br><br>Pernyataan yang sesuai dengan jaringan pengangkut ditunjukan oleh nomor ....", "options": ["1) dan 2)", "1) dan 3)", "2) dan 4)", "3) dan 4)"], "correct": "1) dan 2)", "rows": null, "img": null}, {"subject": "Sistem Organ Manusia", "type": "pg", "pre": "Perhatikan bacaan dibawah ini!", "box": "Pada organ pencernaan yang pertama yaitu mulut memiliki peran dua pencernaan yaitu pencernaan secara mekanis menggunakan gigi untuk menghancurkan makanan dan secara kimiawi untuk mencerna karbohidrat yaitu enzim amilase menggunakan kelenjar lidah.", "text": "Fungsi dari enzim Amilase yang berada didalam mulut adalah.....", "options": ["Mengubah lemak menjadi asam lemak", "Mengubah amilum menjadi gula gula sederhana", "Mengubah protein menjadi asam amino", "Mengubah susu menjadi kasein"], "correct": "Mengubah amilum menjadi gula gula sederhana", "rows": null, "img": null}, {"subject": "Sistem Organ Manusia", "type": "pg", "pre": "Perhatikan gambar berikut ini !", "box": null, "text": "Jantung dibagi menjadi empat ruang, urutkan ruang jantung I, II, III, dan IV .... .", "options": ["serambi kanan, serambi kiri, bilik kanan, bilik kiri", "serambi kiri, bilik kiri, bilik kanan, serambi kanan", "serambi kanan, bilik kanan, bilik kiri, serambi kiri", "serambi kiri, serambi kanan, bilik kiri, bilik kanan"], "correct": "serambi kanan, serambi kiri, bilik kanan, bilik kiri", "rows": null, "img": "../../assets/img/IPA_8_7.png"}, {"subject": "Sistem Organ Manusia", "type": "multi", "pre": null, "box": null, "text": "Organ kulit berfungsi sebagai pengeluaran keringat, kandungan dalam keringat terdiri ... <i>(jawaban boleh lebih dari 1)<\/i>", "options": ["Glukosa", "Asam Amino", "Garam dan mineral", "Air"], "correct": ["Garam dan mineral", "Air"], "rows": null, "img": null}, {"subject": "Sistem Organ Manusia", "type": "pg", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Pada saat bernapas udara luar akan masuk menuju organ X, di dalam organ tersebut terjadi .... .", "options": ["Pengikatan oksigen yang terdapat di dalam udara", "penguraian uap air yang terdapat dalam udara menjadi oksigen", "pertukaran gas oksigen dan karbondioksida oleh pembuluh darah", "penyaringan udara dan benda-benda asing yang ikut masuk bersama udara"], "correct": "pertukaran gas oksigen dan karbondioksida oleh pembuluh darah", "rows": null, "img": "../../assets/img/IPA_8_9.png"}, {"subject": "Sistem Organ Manusia", "type": "multi", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Manakah pernyataan yang sesuai dengan gambar di atas..... <i>(jawaban boleh lebih dari 1)<\/i>", "options": ["Sendi yang nyeri pada Putri adalah sendi peluru", "Sendi yang nyeri pada Putri adalah sendi engsel", "Putri harus mengkonsumsi makanan tinggi kalsium", "Putri harus mengkonsumsi makanan tinggi protein"], "correct": ["Sendi yang nyeri pada Putri adalah sendi engsel", "Putri harus mengkonsumsi makanan tinggi kalsium"], "rows": null, "img": "../../assets/img/IPA_8_10.png"}, {"subject": "Gaya, Usaha & Daya", "type": "pg", "pre": null, "box": null, "text": "Ketika kita mendorong benda, menekan tombol, memijit tubuh, dan menekan pensil ke kertas. Maka kita melakukan..... .", "options": ["Usaha", "Energi", "Daya", "Gaya"], "correct": "Gaya", "rows": null, "img": null}, {"subject": "Gaya, Usaha & Daya", "type": "pg", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Berapa resultan gayanya....", "options": ["5 N kanan", "25 N kanan", "5 N kiri", "25 N kiri"], "correct": "25 N kanan", "rows": null, "img": "../../assets/img/IPA_8_12.png"}, {"subject": "Gaya, Usaha & Daya", "type": "matrix", "pre": null, "box": null, "text": "Dalam sebuah lomba tarik tambang, grup A (Dude, Banu, dan Candra) dengan gaya 30 N, 20 N, dan 15 N melawan grup B yang terdiri dari Edi, Agus, dan Restu dengan masing-masing gaya 25 N, 10 N, dan 30 N. Manakah pernyataan yang benar...", "options": null, "correct": null, "rows": [{"label": "a", "text": "Jumlah gaya regu A dan regu B adalah 120 N", "cols": ["Benar", "Salah"], "correct": "Salah"}, {"label": "b", "text": "Tali tetap ditengah karena kekuatan gaya regu A dan B sama", "cols": ["Benar", "Salah"], "correct": "Benar"}, {"label": "c", "text": "Selisih gaya regu A dan regu B adalah 0 N", "cols": ["Benar", "Salah"], "correct": "Benar"}], "img": null}, {"subject": "Gaya, Usaha & Daya", "type": "pg", "pre": null, "box": null, "text": "Pak Banu menarik gerobak dengan gaya 8 N, dalam jarak 10 meter. Berapa usaha Pak Banu dalam menarik gerobak....", "options": ["8 Joule", "40 Joule", "80 Joule", "20 Joule"], "correct": "80 Joule", "rows": null, "img": null}, {"subject": "Gaya, Usaha & Daya", "type": "matrix", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Andi memindahkan kardus F1 dan F2 searah kanan dengan jarak sejauh 8 meter. Manakah pernyataan yang benar...", "options": null, "correct": null, "rows": [{"label": "a", "text": "Usaha sebesar 1200 joule", "cols": ["Benar", "Salah"], "correct": "Benar"}, {"label": "b", "text": "Resultan gaya sebesar 150 N", "cols": ["Benar", "Salah"], "correct": "Benar"}, {"label": "c", "text": "Usaha sebesar 400 joule", "cols": ["Benar", "Salah"], "correct": "Salah"}], "img": "../../assets/img/IPA_8_15.png"}, {"subject": "Gaya, Usaha & Daya", "type": "multi", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Jika kedua orang memindahkan meja sejauh 10 meter. Manakah pernyataan yang benar ... <i>(jawaban boleh lebih dari 1)<\/i>", "options": ["Usaha pada orang jaket biru sebesar 300 Joule", "Gaya total keduanya adalah 90 N", "Usaha pada orang berkaos merah 6000 Joule", "Gaya total keduanya adalah 30 N"], "correct": ["Usaha pada orang jaket biru sebesar 300 Joule", "Gaya total keduanya adalah 30 N"], "rows": null, "img": "../../assets/img/IPA_8_16.png"}, {"subject": "Gaya, Usaha & Daya", "type": "pg", "pre": null, "box": null, "text": "Sepeda listrik memiliki usaha 240 joule dijalankan selama 6 sekon. Berapa daya sepeda listrik tersebut...", "options": ["1440 watt", "80 joule", "40 watt", "120 joule"], "correct": "40 watt", "rows": null, "img": null}, {"subject": "Gaya, Usaha & Daya", "type": "multi", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Jika mejikom memiliki usaha sebesar 1200 joule menyala dalam waktu 2 menit. Manakah pernyataan yang benar .... . <i>(jawaban boleh lebih dari 1)<\/i>", "options": ["Jika dinyalakan dengan daya 15 watt mejikom akan hidup", "Daya mejikom sebesar 10 watt", "Jika dinyalakan dengan daya 15 watt mejikom akan hidup lalu rusak", "Daya mejikom sebesar 2400 watt"], "correct": ["Daya mejikom sebesar 10 watt", "Jika dinyalakan dengan daya 15 watt mejikom akan hidup lalu rusak"], "rows": null, "img": "../../assets/img/IPA_8_18.png"}, {"subject": "Energi", "type": "pg", "pre": "Perhatikan gambar berikut ini!", "box": null, "text": "Jika percepatan gravitasi bumi 10 m/s², maka energi potensial buah mangga adalah ....", "options": ["250 Joule", "25 Joule", "50 Joule", "500 Joule"], "correct": "25 Joule", "rows": null, "img": "../../assets/img/IPA_8_19.png"}, {"subject": "Energi", "type": "pg", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Jika massa sepeda 2 kg dan massa orang 40 kg menuruni bukit dengan kecepatan 5 m/s, berapa energi kinetik orang tersebut ....", "options": ["525 Joule", "210 Joule", "400 Joule", "1000 Joule"], "correct": "525 Joule", "rows": null, "img": "../../assets/img/IPA_8_20.png"}, {"subject": "Energi", "type": "multi", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Berdasarkan gambar di atas, manakah pernyataan yang benar..... <i>(jawaban boleh lebih dari 1)<\/i>", "options": ["Energi potensial dimiliki oleh (B)", "Energi potensial (A) lebih besar daripada energi potensial (D)", "Energi kinetik (C) lebih besar daripada energi kinetik (B)", "Energi kinetik dimiliki oleh (A)"], "correct": ["Energi potensial (A) lebih besar daripada energi potensial (D)", "Energi kinetik (C) lebih besar daripada energi kinetik (B)"], "rows": null, "img": "../../assets/img/IPA_8_21.png"}, {"subject": "Energi", "type": "pg", "pre": "Perhatikan soal dibawah ini!", "box": null, "text": "Ketika bola bergerak menuruni bukit hingga mencapai dasar, energi apa yang meningkat?", "options": ["Energi gerak", "Energi mekanik", "Energi potensial", "Energi kinetik"], "correct": "Energi kinetik", "rows": null, "img": "../../assets/img/IPA_8_22.png"}, {"subject": "Pesawat Sederhana", "type": "pg", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Berapa kuasa (F) pada gambar diatas.....", "options": ["60 Newton", "600 Newton", "120 Newton", "1200 Newton"], "correct": "60 Newton", "rows": null, "img": "../../assets/img/IPA_8_23.png"}, {"subject": "Pesawat Sederhana", "type": "pg", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Berapa kuasa (F) pada gambar diatas .....", "options": ["40 Newton", "60 Newton", "20 Newton", "80 Newton"], "correct": "20 Newton", "rows": null, "img": "../../assets/img/IPA_8_24.png"}, {"subject": "Pesawat Sederhana", "type": "matrix", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Contoh tuas pada pesawat sederhana, manakah contoh yang tepat untuk tuas jenis I, II, dan III.", "options": null, "correct": null, "rows": [{"label": "a", "text": "Alat pancing, skop, dan pinset merupakan tuas jenis I", "cols": ["Benar", "Salah"], "correct": "Salah"}, {"label": "b", "text": "Gerobak angkong, pemotong kertas, dan pembuka botol tuas jenis II", "cols": ["Benar", "Salah"], "correct": "Benar"}, {"label": "c", "text": "Gunting, potong kuku, dan tang merupakan tuas jenis III", "cols": ["Benar", "Salah"], "correct": "Salah"}], "img": "../../assets/img/IPA_8_25.png"}, {"subject": "Pesawat Sederhana", "type": "pg", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Katrol di atas merupakan katrol tetap yang memperoleh keuntungan mekanis. Maka kuasa (F) katrol tersebut.....", "options": ["75 Newton", "300 Newton", "50 Newton", "150 Newton"], "correct": "150 Newton", "rows": null, "img": "../../assets/img/IPA_8_26.png"}, {"subject": "Pesawat Sederhana", "type": "matrix", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Manakah pernyataan yang sesuai dengan gambar katrol di atas ....", "options": null, "correct": null, "rows": [{"label": "a", "text": "Katrol tersebut termasuk katrol bebas", "cols": ["Benar", "Salah"], "correct": "Salah"}, {"label": "b", "text": "Keuntungan mekanis adalah 2", "cols": ["Benar", "Salah"], "correct": "Benar"}, {"label": "c", "text": "Kuasa (F) sebesar 250 N", "cols": ["Benar", "Salah"], "correct": "Benar"}], "img": "../../assets/img/IPA_8_27.png"}, {"subject": "Pesawat Sederhana", "type": "pg", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Katrol di atas merupakan katrol majemuk yang memperoleh keuntungan mekanis. Maka kuasa (F) katrol tersebut..... Newton", "options": ["500", "250", "1000", "125"], "correct": "125", "rows": null, "img": "../../assets/img/IPA_8_28.png"}, {"subject": "Pesawat Sederhana", "type": "pg", "pre": "Perhatikan soal dibawah ini!", "box": null, "text": "Berapa ketinggian pada gambar bidang miring di atas.....", "options": ["24 m", "12 m", "48 m", "64 m"], "correct": "12 m", "rows": null, "img": "../../assets/img/IPA_8_29.png"}, {"subject": "Pesawat Sederhana", "type": "pg", "pre": "Perhatikan gambar dibawah ini!", "box": null, "text": "Berapa keuntungan mekanis bidang miring pada gambar di atas.....", "options": ["4", "12", "16", "24"], "correct": "4", "rows": null, "img": "../../assets/img/IPA_8_30.png"}]</script>
 <script>
 (function(){
 "use strict";
 
 /* ================= CONFIG ================= */
-const SUBJECT_ORDER = ["Sel, Jaringan & Mikroskop","Sistem Organ Manusia","Gaya, Usaha & Daya","Energi","Pesawat Sederhana"];
+const SUBJECT_ORDER = ["Struktur Sel & Jaringan", "Sistem Organ Manusia", "Gaya, Usaha & Daya", "Energi", "Pesawat Sederhana"];
 const DURATION_SEC = 90*60;
 const MIN_SUBMIT_SEC = 40*60;   // batas minimal sebelum jawaban boleh dikirim (40 menit)
 const MAPEL = "IPA";
 const ASESMEN = "ASAS";
 const KELAS_TINGKAT = "VIII";
-const MATERI = "Sel & Mikroskop, Sistem Organ Manusia, Gaya-Usaha-Daya, Energi, Pesawat Sederhana";
+const MATERI = "Sel & Sistem Organ Manusia, Gaya, Usaha, Energi & Pesawat Sederhana";
 const JUDUL = "ASAS IPA KELAS 8";
 const VALID_TOKEN = "PAL8RUT";
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5pqMway4HFDsVf4Ejn1RYuqJr4VQsa3X8m9Mv-5idE_RKkge9pj7ZYl2uIlLaO0ww/exec";
 
 const RAW_QUESTIONS = JSON.parse(document.getElementById('questions-data').textContent);
 document.getElementById('infoJumlah').textContent = RAW_QUESTIONS.length + " Soal";
+
+/* Data siswa dari assets/js/data-siswa.js (DATA_SISWA) — hanya rombel kelas VIII */
 const STUDENTS = {};
-if(typeof DATA_SISWA !== 'undefined'){ Object.keys(DATA_SISWA).forEach(k=>{ if(/^VIII\s/.test(k)) STUDENTS[k] = DATA_SISWA[k]; }); }
-const EMBEDDED_IMAGES = JSON.parse(document.getElementById('embedded-images-data').textContent);
+if(typeof DATA_SISWA !== 'undefined'){
+  Object.keys(DATA_SISWA).forEach(k=>{ if(/^VIII\s/.test(k)) STUDENTS[k] = DATA_SISWA[k]; });
+}
 
 /* ================= STATE ================= */
 let examQuestions = [];
@@ -352,18 +361,14 @@ function shuffle(arr){
 }
 function fmtTime(s){ const m=Math.floor(s/60), sec=s%60; return String(m).padStart(2,'0')+":"+String(sec).padStart(2,'0'); }
 function escapeHtml(str){ return String(str).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function renderText(t){ return String(t).replace(/\n/g,'<br>'); }
 function imgList(img){ if(!img) return []; return Array.isArray(img) ? img : [img]; }
-function imgSrc(name){ return EMBEDDED_IMAGES[name] || encodeURI(name); }
-function typesetMath(){ if(window.MathJax && window.MathJax.typesetPromise){ window.MathJax.typesetPromise(); } }
+function imgSrc(name){ return encodeURI(name); }
 
-/* ================= LIGHTBOX (tap-to-zoom for question images) ================= */
-document.getElementById('lightboxClose').addEventListener('click',()=>{
-  document.getElementById('lightbox').classList.remove('open');
-});
-document.getElementById('lightbox').addEventListener('click',(e)=>{
-  if(e.target.id==='lightbox') document.getElementById('lightbox').classList.remove('open');
-});
+/* ================= LIGHTBOX (ketuk gambar untuk perbesar; ketuk lagi untuk zoom) ================= */
+const lb = document.getElementById('lightbox');
+document.getElementById('lightboxClose').addEventListener('click',(e)=>{ e.stopPropagation(); lb.classList.remove('open','zoomed'); });
+document.getElementById('lightboxImg').addEventListener('click',(e)=>{ e.stopPropagation(); lb.classList.toggle('zoomed'); });
+lb.addEventListener('click',(e)=>{ if(e.target===lb) lb.classList.remove('open','zoomed'); });
 
 /* ================= TABS (start screen) ================= */
 document.querySelectorAll('.tab-btn').forEach(btn=>{
@@ -405,9 +410,6 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
   const params = new URLSearchParams(window.location.search);
   const pKelas = params.get('kelas');
   const pNama = params.get('nama');
-  if(pKelas && !Object.keys(STUDENTS).length && pNama && /^VIII\s/.test(pKelas)){
-    const o = document.createElement('option'); o.value=pKelas; o.textContent=pKelas; selKelas.appendChild(o); STUDENTS[pKelas]=[pNama];
-  }
   if(pKelas && STUDENTS[pKelas]){
     selKelas.value = pKelas;
     selKelas.dispatchEvent(new Event('change'));
@@ -425,7 +427,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
   }
 })();
 
-/* ================= BUILD EXAM (shuffle) ================= */
+/* ================= BUILD EXAM (acak soal, opsi, dan baris pernyataan) ================= */
 function buildExam(){
   const all = RAW_QUESTIONS.map((q,i)=>({q,i}));
   const shuffledAll = shuffle(all);
@@ -435,6 +437,9 @@ function buildExam(){
     if((q.type==='pg' || q.type==='multi') && Array.isArray(q.options)){
       q.options = shuffle(q.options);
     }
+    if(q.type==='matrix' && Array.isArray(q.rows)){
+      q.rows = shuffle(q.rows);
+    }
     return q;
   });
 }
@@ -443,7 +448,7 @@ function buildExam(){
 function renderNavPanel(){
   const panel = document.getElementById('navPanel');
   let html = '<h3>Nomor Soal (1–'+examQuestions.length+')</h3>';
-  html += '<div class="legend"><span><i class="dot" style="background:#1a9c5f"></i>Terjawab</span><span><i class="dot" style="background:#fff;border:1.5px solid #dde3ec"></i>Belum</span></div>';
+  html += '<div class="legend"><span><i class="dot" style="background:#5b9bd5"></i>Terjawab</span><span><i class="dot" style="background:#fff;border:1.5px solid #c8def3"></i>Belum</span></div>';
   let grid = '';
   examQuestions.forEach((q,idx)=>{
     const answered = isAnswered(q);
@@ -474,21 +479,22 @@ function renderQuestion(){
   const wrap = document.getElementById('qwrap');
   let html = '';
   html += '<div class="qnum">Soal '+(current+1)+' dari '+examQuestions.length+'</div>';
-  html += '<div class="qtext">'+renderText(q.pre || q.text)+'</div>';
-  if(q.box) html += '<div class="qbox">'+renderText(q.box)+'</div>';
+  if(q.pre) html += '<div class="qpre">'+q.pre+'</div>';
+  /* teks/bacaan yang ada di dalam kotak pada soal asli ditampilkan dalam kotak */
+  if(q.box) html += '<div class="qbox">'+q.box+'</div>';
   const imgs = imgList(q.img);
   if(imgs.length){
     html += '<div class="qimg-wrap">';
     imgs.forEach(name=>{
       const src = imgSrc(name);
       html += '<div class="imgbox" data-full="'+src+'">'+
-        '<img src="'+src+'" alt="'+escapeHtml(name)+'" loading="lazy" '+
-        'onerror="this.parentElement.outerHTML=\'<div class=&quot;imgph&quot;>🖼️ '+escapeHtml(name)+'<br>(gambar menyusul dari guru)</div>\'">'+
+        '<img src="'+src+'" alt="Gambar soal" '+
+        'onerror="this.parentElement.outerHTML=\'<div class=&quot;imgph&quot;>🖼️ '+escapeHtml(name.split('/').pop())+'<br>(gambar belum ditemukan di folder assets/img)</div>\'">'+
         '<span class="zoomhint">🔍 Ketuk untuk perbesar</span></div>';
     });
     html += '</div>';
   }
-  if(q.pre) html += '<div class="qtext">'+renderText(q.text)+'</div>';
+  html += '<div class="qtext">'+q.text+'</div>';
   if(q.type==='multi') html += '<div class="qtype-hint">☑ Pilihan Ganda Kompleks — pilih semua jawaban yang benar (bisa lebih dari satu)</div>';
   if(q.type==='matrix') html += '<div class="qtype-hint">☑ Benar/Salah — tentukan Benar atau Salah untuk setiap pernyataan</div>';
 
@@ -497,12 +503,12 @@ function renderQuestion(){
   else if(q.type==='matrix') html += renderMatrix(q);
 
   wrap.innerHTML = html;
-  typesetMath();
   attachOptionEvents(q);
   wrap.querySelectorAll('.imgbox').forEach(box=>{
     box.addEventListener('click',()=>{
       document.getElementById('lightboxImg').src = box.dataset.full;
-      document.getElementById('lightbox').classList.add('open');
+      lb.classList.remove('zoomed');
+      lb.classList.add('open');
     });
   });
 
@@ -528,7 +534,7 @@ function renderMulti(q){
   q.options.forEach((opt,i)=>{
     const selected = v.includes(opt);
     html += '<label class="option'+(selected?' selected':'')+'"><input type="checkbox" name="multi" value="'+i+'" '+(selected?'checked':'')+'>'+
-      '<span class="otext"><span class="olabel">'+LETTERS[i]+'.</span>'+opt+'</span></label>';
+      '<span class="otext">'+opt+'</span></label>';
   });
   return html;
 }
@@ -537,8 +543,8 @@ function renderMatrix(q){
   let html = '<table class="matrix"><thead><tr><th style="text-align:left">Pernyataan</th>';
   q.rows[0].cols.forEach(c=>{ html += '<th>'+escapeHtml(c)+'</th>'; });
   html += '</tr></thead><tbody>';
-  q.rows.forEach(r=>{
-    html += '<tr><td class="stmt">'+escapeHtml(r.label)+'. '+r.text+'</td>';
+  q.rows.forEach((r,ri)=>{
+    html += '<tr><td class="stmt">'+(ri+1)+'. '+r.text+'</td>';
     r.cols.forEach(c=>{
       const checked = v[r.label]===c;
       html += '<td><input type="radio" name="row_'+r.label+'" value="'+escapeHtml(c)+'" data-row="'+escapeHtml(r.label)+'" '+(checked?'checked':'')+'></td>';
@@ -724,7 +730,8 @@ document.getElementById('btnStart').addEventListener('click',()=>{
   document.getElementById('screen-start').style.display='none';
   document.getElementById('screen-exam').style.display='flex';
   document.getElementById('brandStudent').textContent = nama+' · Kelas '+kelas;
-  startTimer(); renderNavPanel(); renderQuestion(); enterFullscreen();
+  enterFullscreen();   // langsung layar penuh saat tombol Mulai diklik
+  startTimer(); renderNavPanel(); renderQuestion();
   setTimeout(cekSplitScreen, 1800);
 });
 
@@ -746,9 +753,10 @@ function confirmSubmit(){
 }
 /* ---- Penilaian PARSIAL ----
    Soal PG: 1 (benar) atau 0 (salah).
-   Soal PG Kompleks / Matrix: dinilai per-opsi/per-pernyataan, bukan semua-atau-tidak.
+   Soal PG Kompleks / Benar-Salah: dinilai per-opsi/per-pernyataan.
    scoreFrac = (jumlah opsi/pernyataan yang cocok dengan kunci) / (jumlah opsi/pernyataan).
-   Contoh: dari 4 opsi, siswa benar menandai 3 -> scoreFrac = 0.75 (bukan 0). */
+   Contoh: dari 4 pernyataan, siswa benar 3 -> 0,75 x bobot soal.
+   Bobot tiap soal = 100 / jumlah soal; nilai akhir langsung skala 0–100. */
 function scoreFrac(q){
   const v = answers[q._id];
   if(q.type==='pg'){
@@ -773,8 +781,6 @@ function scoreFrac(q){
   }
   return 0;
 }
-// isCorrect: dipakai untuk pelaporan "benar/salah" per-soal (mis. sheet Excel) — soal dianggap
-// "benar penuh" hanya jika scoreFrac mencapai 1 (semua opsi/pernyataan tepat).
 function isCorrect(q){ return scoreFrac(q) >= 0.999; }
 
 function finishExam(autoSubmit){
@@ -783,6 +789,7 @@ function finishExam(autoSubmit){
   if(isFullscreen()){ (document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document); }
   document.getElementById('screen-exam').style.display='none';
   document.getElementById('warnOverlay').style.display='none';
+  lb.classList.remove('open','zoomed');
 
   const totalMaks = examQuestions.length;
   const weight = totalMaks ? 100/totalMaks : 0;
@@ -834,30 +841,28 @@ function finishExam(autoSubmit){
   autoSubmitToSheet();
 }
 
-/* ================= GOOGLE APPS SCRIPT AUTO-SUBMIT (real-time to Google Sheets) ================= */
+/* ================= GOOGLE APPS SCRIPT AUTO-SUBMIT (real-time ke Google Sheets) ================= */
 function setSubmitStatus(state, text){
   const el = document.getElementById('submitStatus');
   el.className = 'submit-status '+state;
   document.getElementById('submitStatusText').textContent = text;
   document.getElementById('btnRetrySubmit').classList.toggle('hidden', state==='sending');
 }
+function jawabanText(q){
+  const v = answers[q._id];
+  if(q.type==='pg') return v || '(kosong)';
+  if(q.type==='multi') return (v&&v.length) ? v.join(' ; ') : '(kosong)';
+  if(q.type==='matrix') return v ? q.rows.map((r,i)=>(i+1)+':'+(v[r.label]||'-')).join(' ; ') : '(kosong)';
+  return '(kosong)';
+}
 function buildAnswerDetail(){
-  return examQuestions.map((q,idx)=>{
-    const v = answers[q._id];
-    let jawaban = '(kosong)';
-    if(q.type==='pg'){ jawaban = v || '(kosong)'; }
-    else if(q.type==='multi'){ jawaban = (v&&v.length) ? v.join(' ; ') : '(kosong)'; }
-    else if(q.type==='matrix'){ jawaban = v ? q.rows.map(r=>r.label+':'+(v[r.label]||'-')).join(' ; ') : '(kosong)'; }
-    return { no: idx+1, subject: q.subject, jawaban: jawaban, benar: Math.round(scoreFrac(q)*100)/100 };
-  });
+  return examQuestions.map((q,idx)=>({
+    no: idx+1, subject: q.subject, jawaban: jawabanText(q), benar: Math.round(scoreFrac(q)*100)/100
+  }));
 }
 function autoSubmitToSheet(){
   if(!navigator.onLine){
     setSubmitStatus('fail','❌ Gagal terkirim — perangkat sedang offline. Sambungkan internet lalu klik "Kirim Ulang".');
-    return;
-  }
-  if(!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('PASTE_YOUR_DEPLOYMENT_ID_HERE')>-1){
-    setSubmitStatus('fail','⚠ URL Google Apps Script belum dipasang oleh guru. Gunakan "Unduh Hasil (Excel)" sebagai cadangan.');
     return;
   }
   setSubmitStatus('sending','Mengirim jawaban ke guru...');
@@ -881,25 +886,21 @@ function autoSubmitToSheet(){
 }
 document.getElementById('btnRetrySubmit').addEventListener('click', autoSubmitToSheet);
 
-/* ================= EXCEL EXPORT (backup) ================= */
+/* ================= EXCEL EXPORT (cadangan) ================= */
 document.getElementById('btnExcel').addEventListener('click',()=>{
   const r = window._examResult;
   const rows = [];
   rows.push(['Nama','Kelas','No','Materi','Soal','Jawaban Siswa','Kunci Jawaban','Skor Soal (0-1, parsial)']);
+  function stripTags(s){ return String(s).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim(); }
   function answerLabel(q){
-    if(q.type==='pg') return q.correct;
-    if(q.type==='multi') return q.correct.join(' ; ');
-    if(q.type==='matrix') return q.rows.map(row=>row.label+':'+row.correct).join(' ; ');
+    if(q.type==='pg') return stripTags(q.correct);
+    if(q.type==='multi') return q.correct.map(stripTags).join(' ; ');
+    if(q.type==='matrix') return q.rows.map((row,i)=>(i+1)+':'+row.correct).join(' ; ');
     return '';
   }
   examQuestions.forEach((q,idx)=>{
-    let jawabanSiswa='';
-    const v = answers[q._id];
-    if(q.type==='pg'){ jawabanSiswa = v || '(kosong)'; }
-    else if(q.type==='multi'){ jawabanSiswa = (v&&v.length)? v.join(' ; ') : '(kosong)'; }
-    else if(q.type==='matrix'){ jawabanSiswa = v ? q.rows.map(row=>row.label+':'+(v[row.label]||'-')).join(' ; ') : '(kosong)'; }
-    const shortText = q.text.replace(/\s+/g,' ').slice(0,80)+'...';
-    rows.push([r.nama, r.kelas, idx+1, q.subject, shortText, jawabanSiswa, answerLabel(q), Math.round(scoreFrac(q)*100)/100]);
+    const shortText = stripTags(q.text).slice(0,80)+'...';
+    rows.push([r.nama, r.kelas, idx+1, q.subject, shortText, stripTags(jawabanText(q)), answerLabel(q), Math.round(scoreFrac(q)*100)/100]);
   });
   rows.push([]);
   rows.push(['RINGKASAN']);
